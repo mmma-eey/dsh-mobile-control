@@ -1,0 +1,378 @@
+/* ============================================================================
+   DSH Web 组件样式包（可直接抄进原生项目）
+   规则来源（逐条对应 DSH 产物里的真实声明）：
+     dist/assets/index-*.css  → ._markdown_13jw0_5 / ._bubble_1sgyj_1 / ._card_kjs70_107 …
+     dsh-client-ui-chat/src/client/chat/AssistantMarkdown.module.css
+     dsh-client-ui-chat/src/client/chat/MessageItem.module.css
+     dsh-client-ui-chat/src/client/chat/ReasoningRow.module.css
+     dsh-client-ui-chat/src/client/chat/ChatView.module.css
+     dsh-client-ui-theme/src/styles/{scrollbar,focus,shiki}.css
+   命名：DSH 用 CSS Modules（类名带 hash），这里换成 .dsh-* 稳定类名，
+        声明与数值保持不变；想 1:1 对齐只需 diff 本文件与上面路径。
+   依赖：assets/dsh-tokens.css
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 基础壳层 */
+.dsh-surface {
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-markdown-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 滚动条皮肤：body 上声明，thumb 用 token，track 永远是透明 */
+.dsh-scroll {
+  overflow: auto;
+  overscroll-behavior-y: none;
+}
+.dsh-scroll { --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l1); }
+@supports not selector(::-webkit-scrollbar) {
+  .dsh-scroll { scrollbar-width: thin; scrollbar-color: var(--dsh-scrollbar-thumb) transparent; }
+}
+.dsh-scroll::-webkit-scrollbar { width: var(--dsh-scrollbar-width); height: var(--dsh-scrollbar-width); }
+.dsh-scroll::-webkit-scrollbar-track { background: transparent; }
+.dsh-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--dsh-scrollbar-thumb);
+  background-clip: content-box;
+}
+@media (hover: hover) {
+  .dsh-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--dsh-scrollbar-thumb-hover); }
+}
+.dsh-scroll::-webkit-scrollbar-corner { background: transparent; }
+
+/* 焦点环：DSH 全站统一的 2px 内缩环 */
+.dsh-focusable:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ 会话流布局 */
+/* DSH 的列宽由 React 写 --dsh-chat-content-width；这里保留同值兜底。
+   过程行 4px 间距，Assistant 回复 12px 间距，轮次控件 16px 间距。 */
+.dsh-flow {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--dsh-chat-content-width);
+  width: 100%;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.dsh-flow > * + * { margin-top: 4px; }
+.dsh-flow > .dsh-item[data-part='response'] { --dsh-gap: 12px; margin-top: 12px; }
+.dsh-flow > .dsh-item[data-kind='turn-process'] { margin-top: 16px; }
+.dsh-item { min-width: 0; }
+
+/* ------------------------------------------------------- 用户气泡 / 附件 */
+.dsh-bubble {
+  max-width: min(calc(var(--dsh-chat-content-width) * 0.702), 82%);
+  margin-left: auto;
+  background: var(--dsw-specific-bubble);
+  border-radius: var(--dsw-radius-xl);
+  padding: 10px 16px;
+  font-size: var(--dsh-content-font-size, 14px);
+  line-height: calc(22px + var(--dsh-content-font-delta, 0px));
+  color: var(--dsw-alias-label-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.dsh-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-specific-input-major, transparent);
+  box-sizing: border-box;
+}
+.dsh-attachment .name { font: var(--dsw-font-s-strong-14); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dsh-attachment .meta { font: var(--dsw-font-xxs-12); color: var(--dsw-alias-label-tertiary); }
+
+/* --------------------------------------------------------- Markdown 正文 */
+/* 与 ._markdown_13jw0_5 一致：字号轴 + 块间距 16px + 首末块贴边 */
+.dsh-md {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--dsw-font-markdown-base);
+  color: var(--dsw-alias-label-primary);
+}
+.dsh-md > :first-child { margin-top: 0 !important; }
+.dsh-md > :last-child { margin-bottom: 0 !important; }
+.dsh-md strong { font-weight: 600; }
+.dsh-md h1 { font: var(--dsw-font-markdown-h1); margin: 32px 0 16px; }
+.dsh-md h2 { font: var(--dsw-font-markdown-h2); margin: 32px 0 16px; }
+.dsh-md h3 { font: var(--dsw-font-markdown-h3); margin: 32px 0 16px; }
+.dsh-md h4 { font: var(--dsw-font-markdown-h4); margin: 16px 0; }
+.dsh-md :where(h5, h6) { font: var(--dsw-font-markdown-base-strong); margin: 16px 0; }
+.dsh-md :where(h1, h2, h3, h4, h5, h6) strong { font-weight: inherit; }
+.dsh-md p { margin: 16px 0; }
+.dsh-md :where(h4, h5, h6) + :where(ul, ol) { margin-top: 8px; }
+.dsh-md :where(h4, h5, h6):has(+ :where(ul, ol)) { margin-bottom: 8px; }
+.dsh-md a {
+  color: var(--dsw-alias-link);
+  font-weight: 500;
+  text-decoration: none;
+  transition: box-shadow var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+.dsh-md a:hover { text-decoration: underline dotted var(--dsw-alias-link); text-underline-offset: 3px; }
+.dsh-md a:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); }
+.dsh-md :where(ul, ol) { margin: 16px 0; padding-left: 18px; }
+.dsh-md li:not(:first-child) { margin-top: 6px; }
+.dsh-md li > :where(ul, ol) { margin-top: 4px; }
+.dsh-md li::marker { line-height: 24px; color: var(--dsw-alias-label-secondary); }
+.dsh-md li > p { margin: 8px 0; }
+.dsh-md li > *:first-child { margin-top: 0; }
+.dsh-md li > *:last-child:not(.dsh-code) { margin-bottom: 0; }
+.dsh-md hr { display: block; border: none; height: .5px; margin: 32px 0; background: var(--dsw-alias-border-l2); }
+.dsh-md blockquote { border-left: 2px solid var(--dsw-alias-label-caption); margin: 16px 0 0; padding-left: 14px; color: var(--dsw-alias-label-secondary); }
+.dsh-md pre { margin: 16px 0; font-family: var(--ds-font-family-code); overflow: auto; }
+/* 行内代码：0.875em + 半像素描边 + 4px 圆角 */
+.dsh-md :not(pre) > code {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  font: var(--dsw-font-markdown-code);
+  font-family: var(--ds-font-family-code);
+  font-size: .875em !important;
+  background-color: var(--dsw-alias-markdown-inline-code);
+  border: .5px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-sm);
+  padding: 0 5px;
+}
+.dsh-md :where(h1, h2, h3, h4, h5, h6) code { font: inherit; font-family: var(--ds-font-family-code); }
+.dsh-md input[type='checkbox'] { margin: 0 8px 0 0; accent-color: var(--dsw-alias-label-secondary); }
+/* 紧凑变体：思考正文、工具输出、引用预览用（4px 块间距、行内代码去胶囊） */
+.dsh-md.is-compact { --dsh-block-gap: 4px; }
+.dsh-md.is-compact :is(p, ul, ol, blockquote) { margin: 4px 0; }
+.dsh-md.is-compact blockquote { padding-left: 8px; }
+.dsh-md.is-compact :not(pre) > code {
+  display: inline; font: inherit; font-family: var(--ds-font-family-code);
+  font-size: 1em !important; border-radius: var(--dsw-radius-xs); padding: 0 3px;
+  box-decoration-break: clone;
+}
+.dsh-md.is-compact .dsh-code { margin: 4px 0; color: inherit; }
+.dsh-md.is-compact pre, .dsh-md.is-compact pre :is(code, span) { color: inherit !important; }
+
+/* 表格：外壳横向滚动，单元格 10/16 内距、头 0.5px 下描边 */
+.dsh-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.dsh-table-wrap:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); }
+.dsh-table-wrap table { border-collapse: collapse; width: max-content; max-width: max-content; }
+.dsh-table-wrap th {
+  text-align: start; padding: 10px 16px; font: var(--dsw-font-markdown-table-head);
+  border-bottom: .5px solid var(--dsw-alias-border-l3); border-top: none;
+  max-width: min(30vw, 320px); min-width: 100px;
+}
+.dsh-table-wrap td {
+  padding: 10px 16px; font: var(--dsw-font-markdown-table);
+  border-bottom: .5px solid var(--dsw-alias-border-l2);
+  max-width: min(30vw, 320px); min-width: 100px;
+}
+.dsh-table-wrap th:first-child, .dsh-table-wrap td:first-child { padding-left: 0; }
+.dsh-table-wrap td:last-child { padding-right: 0; }
+.dsh-table-wrap table code { font-size: 11px; }
+/* ≥4 列宽表可破列宽（DSH 用 .md-table-wide + 100cqw，移动端一般用不到） */
+.dsh-table-wrap.is-wide {
+  --dsh-table-spare: max(0px, calc((100cqw - var(--dsh-chat-content-width)) / 2));
+  width: calc(100% + var(--dsh-table-spare));
+}
+
+/* ------------------------------------------------------------- 代码块卡 */
+/* DSH 的代码块 = 卡片（16px 圆角、markdown-code-block 底色）+ 可 sticky 的 banner */
+.dsh-code {
+  position: relative;
+  margin: 16px 0;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsl-code-block-background);
+  border-radius: var(--dsl-code-block-border-radius);
+  font: var(--dsl-code-block-content-font);
+}
+.dsh-code .banner {
+  position: sticky; top: 0; z-index: 6;
+  display: flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 8px 0 12px;
+  border-radius: var(--dsl-code-block-border-radius) var(--dsl-code-block-border-radius) 0 0;
+  background: var(--dsl-code-block-banner-background-color);
+  font: var(--dsl-code-block-banner-font);
+  color: var(--dsw-alias-label-tertiary);
+}
+.dsh-code .banner .lang { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-code .banner .action {
+  flex: none; height: 22px; padding: 0 8px; border: none; border-radius: var(--dsw-radius-sm);
+  background: transparent; color: var(--dsw-alias-label-tertiary); font: inherit; cursor: pointer;
+}
+.dsh-code .banner .action:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-secondary); }
+.dsh-code pre { padding: 6px 22px 20px; margin: 0; word-break: normal; overflow-wrap: anywhere; overflow-x: auto; }
+.dsh-code pre code { font: inherit; background: none; padding: 0; color: var(--shiki-foreground); }
+/* 行号：counter 方案，数字列宽由变量控制 */
+.dsh-code.is-numbered pre code { display: block; counter-reset: source-line; white-space: normal; }
+.dsh-code.is-numbered pre code > .line {
+  position: relative; display: block; min-height: 1lh;
+  padding-inline-start: calc(var(--dsl-code-block-line-number-width, 2ch) + 12px);
+  counter-increment: source-line;
+  white-space: var(--dsl-code-block-line-white-space, pre);
+}
+.dsh-code.is-numbered pre code > .line::before {
+  position: absolute; inset-inline-start: 0; width: var(--dsl-code-block-line-number-width, 2ch);
+  color: var(--dsw-alias-label-tertiary); text-align: end; content: counter(source-line);
+  user-select: none;
+}
+/* shiki 高亮：token 用 --shiki-token-*，背景/前景走同一个 code-block token */
+.dsh-code pre code span[style*='--shiki'] { color: var(--shiki-foreground); }
+.dsh-code .tok-constant { color: var(--shiki-token-constant); }
+.dsh-code .tok-string { color: var(--shiki-token-string); }
+.dsh-code .tok-comment { color: var(--shiki-token-comment); }
+.dsh-code .tok-keyword { color: var(--shiki-token-keyword); }
+.dsh-code .tok-parameter { color: var(--shiki-token-parameter); }
+.dsh-code .tok-function { color: var(--shiki-token-function); }
+.dsh-code .tok-punctuation { color: var(--shiki-token-punctuation); }
+/* diff：统一 diff 行用语义底色代替内容 */
+.dsh-code .diff-add { background: var(--dsw-alias-code-diff-added); }
+.dsh-code .diff-del { background: var(--dsw-alias-code-diff-deleted); }
+
+/* ------------------------------------------------- 过程行：工具 / 命令行 */
+/* 24px 行高，图标 16px（随字号轴缩放），标题 tertiary→hover secondary，
+   展开后正文 4px 下移 + 22px 缩进对齐标题文字。 */
+.dsh-row {
+  display: flex; align-items: center; gap: 6px;
+  min-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  padding: 0; border: 0; background: none;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-markdown-base);
+  text-align: left; cursor: pointer; width: 100%;
+  border-radius: var(--dsw-radius-sm);
+}
+.dsh-row:hover { color: var(--dsw-alias-label-secondary); }
+.dsh-row:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); }
+.dsh-row .lead {
+  flex: none; display: inline-grid; place-items: center;
+  width: calc(16px + var(--dsh-content-font-delta, 0px));
+  height: calc(16px + var(--dsh-content-font-delta, 0px));
+}
+.dsh-row .lead svg { width: calc(14px + var(--dsh-content-font-delta, 0px)); height: calc(14px + var(--dsh-content-font-delta, 0px)); }
+.dsh-row .title { flex: none; font-weight: 400; }
+.dsh-row .sep { flex: none; width: 2px; height: 2px; margin: 0 8px; border-radius: 1px; background: var(--dsw-alias-label-caption); }
+.dsh-row .summary {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
+}
+/* 流式摘要右侧渐隐，把「还在长」写进视觉 */
+.dsh-row .summary[data-streaming] { mask-image: linear-gradient(to right, black calc(100% - 48px), transparent); }
+.dsh-row[data-error] { color: var(--dsw-alias-state-error-primary); }
+.dsh-row[data-warn] { color: var(--dsw-alias-state-warn-primary); }
+.dsh-row .body { padding: 4px 0 4px calc(22px + var(--dsh-content-font-delta, 0px)); min-width: 0; }
+
+/* 推理行：收起时固定 24px（contain 保证不跳），展开时首行 sticky */
+.dsh-reasoning { display: flex; flex-direction: column; }
+.dsh-reasoning:not([data-expanded]) { contain: size layout; height: calc(24px + var(--dsh-content-font-delta, 0px)); }
+.dsh-reasoning .think-body {
+  padding: 4px 0 4px calc(22px + var(--dsh-content-font-delta, 0px));
+  min-width: 0; color: var(--dsw-alias-label-secondary);
+}
+.dsh-reasoning[data-expanded] .dsh-row { position: sticky; top: 0; z-index: 1; background: var(--dsw-alias-bg-base); }
+
+/* ------------------------------------------------------- 过程组头 / 折叠 */
+/* 组头与过程行同高；展开后的正文 4px 行距、限高 min(400px,50vh)、24px 方向渐隐 */
+.dsh-group { display: flex; flex-direction: column; }
+.dsh-group > .head { display: flex; align-items: center; gap: 6px; }
+.dsh-group > .members {
+  margin-top: 8px; display: flex; flex-direction: column; gap: 4px;
+  max-height: min(400px, 50vh); overflow: auto;
+  mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+}
+.dsh-group[data-running] > .head .summary { color: var(--dsw-alias-label-deep-diving); }
+/* 运行态文字高光（DSH 用共享 TextShimmer，这里给纯 CSS 版本） */
+@keyframes dsh-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.dsh-shimmer {
+  background-image: linear-gradient(90deg, var(--dsh-shimmer-base, currentColor) 0%, var(--dsw-alias-label-shimmer) 50%, var(--dsh-shimmer-base, currentColor) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: dsh-shimmer 2.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .dsh-shimmer { animation: none; } }
+
+/* ------------------------------------------------------ 消息操作条 / 徽标 */
+.dsh-actions { display: flex; align-items: center; gap: 2px; margin-top: 16px; margin-left: -6px; }
+.dsh-actions .icon-btn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  border: none; border-radius: var(--dsw-radius-sm); background: none;
+  color: var(--dsw-alias-label-tertiary); cursor: pointer;
+}
+.dsh-actions .icon-btn:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-secondary); }
+.dsh-tag {
+  align-self: flex-start; padding: 0 6px; border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-tertiary);
+  font-size: 11px; line-height: 18px;
+}
+.dsh-footer-meta { margin-top: 20px; font: var(--dsw-font-xxs-12); color: var(--dsw-alias-label-tertiary); }
+.dsh-footer-meta .dot { margin: 0 8px; }
+
+/* ----------------------------------------------------------- 输入区 composer */
+.dsh-composer {
+  width: 100%; max-width: calc(var(--dsh-chat-content-width) + 16px);
+  margin: 0 auto;
+  display: flex; align-items: flex-end; gap: 8px;
+  padding: 10px 10px 10px 16px;
+  background: var(--dsw-specific-input-major);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  box-shadow: var(--dsw-shadow-lv1-blur);
+}
+.dsh-composer textarea {
+  flex: 1 1 auto; min-width: 0; min-height: 28px; max-height: 40vh;
+  padding: 4px 0; border: none; outline: none; resize: none; background: transparent;
+  color: var(--dsw-alias-label-primary); font: var(--dsw-font-markdown-base);
+}
+.dsh-composer textarea::placeholder { color: var(--dsw-alias-label-caption); }
+.dsh-composer .send {
+  flex: none; display: inline-grid; place-items: center;
+  width: 32px; height: 32px; border: none; border-radius: 50%;
+  background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-primary-foreground, #fff);
+  cursor: pointer;
+}
+.dsh-composer .send[disabled] { opacity: .4; cursor: default; }
+.dsh-composer .stop {
+  flex: none; display: inline-grid; place-items: center;
+  width: 32px; height: 32px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 50%;
+  background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer;
+}
+.dsh-composer-dock {
+  display: flex; align-items: center; gap: 12px;
+  max-width: calc(var(--dsh-chat-content-width) + 16px);
+  margin: 6px auto 0; padding: 0 6px;
+  font: var(--dsw-font-xxs-12); color: var(--dsw-alias-label-tertiary);
+}
+.dsh-composer-dock .stat { display: inline-flex; align-items: center; gap: 4px; }
+
+/* --------------------------------------------------------------- 侧栏条目 */
+.dsh-sidebar { background: var(--dsw-specific-sidebar-fill); border-right: 1px solid var(--dsw-alias-border-l1); }
+.dsh-sidebar-item {
+  display: flex; flex-direction: column; gap: 4px; width: 100%;
+  padding: 8px 10px; border: none; border-radius: var(--dsw-radius-md);
+  background: transparent; text-align: left; cursor: pointer; color: inherit;
+}
+.dsh-sidebar-item:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.dsh-sidebar-item[aria-current='true'] { background: var(--dsw-specific-sidebar-nav-item-active); }
+.dsh-sidebar-item .name { font: var(--dsw-font-s-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-sidebar-item .meta { font: var(--dsw-font-xxs-12); color: var(--dsw-alias-label-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-idle-primary); }
+.dsh-dot[data-state='running'] { background: var(--dsw-alias-state-business-primary); }
+.dsh-dot[data-state='error'] { background: var(--dsw-alias-state-error-primary); }
+.dsh-dot[data-state='done'] { background: var(--dsw-alias-state-done-primary); }
+
+/* -------------------------------------------------------------- 空态/提示 */
+.dsh-empty { padding: 48px 16px; text-align: center; color: var(--dsw-alias-label-tertiary); font: var(--dsw-font-xs-13); }
+.dsh-tooltip {
+  display: inline-flex; align-items: center; gap: 2px;
+  max-width: min(50vw, calc(100vw - 24px));
+  padding: 3px 7px; border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-tooltip-bg); color: var(--dsw-alias-tooltip-label);
+  font-size: 13px; line-height: 20px; white-space: pre-line;
+}
+.dsh-tooltip .key {
+  min-width: 16px; height: 16px; padding: 0 2px; border-radius: 4px;
+  background: var(--dsw-alias-tooltip-key-bg);
+}

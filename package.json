@@ -1,0 +1,50 @@
+{
+  "name": "dsh-mobile-control-local",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Control a phone connection to the current DeepSeek Harness desktop",
+  "keywords": ["dsh-plugin", "deepseek-harness", "tailscale", "android"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mmma-eey/dsh-mobile-control.git"
+  },
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": "./plugin.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./public/icon-192.png"
+  },
+  "files": [
+    "plugin.js",
+    "client.js",
+    "tailscale.mjs",
+    "dsh.mjs",
+    "server.mjs",
+    "direct.mjs",
+    "winacl.mjs",
+    "cordis.patch.yml",
+    "locale",
+    "public",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses",
+    "启动手机控制.cmd",
+    "timeline-events.mjs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

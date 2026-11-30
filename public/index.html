@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/components.css">
+  <link rel="stylesheet" href="/style.css">
+  <title>DSH 手机控制</title>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="pairing" class="pairing">
+    <section class="pair-card">
+      <img class="brand-icon" src="/icon-192.png" alt="" width="48" height="48">
+      <h1>连接 DeepSeek Harness</h1>
+      <p>输入电脑端显示的配对码。</p>
+      <form id="pair-form">
+        <label for="key">配对码</label>
+        <input id="key" class="field" type="password" spellcheck="false" autocapitalize="off" required>
+        <button class="primary" type="submit">连接电脑</button>
+      </form>
+      <div id="pair-error" role="status"></div>
+    </section>
+  </main>
+  <main id="workspace" class="workspace" hidden>
+    <aside id="sidebar" class="sidebar dsh-sidebar" aria-label="会话列表">
+      <header class="sidebar-top">
+        <div class="identity">
+          <img class="brand-icon" src="/icon-192.png" alt="" width="28" height="28">
+          <h1>DSH 会话</h1>
+        </div>
+        <button id="create" type="button" class="new-session" aria-haspopup="dialog">＋ 新会话</button>
+      </header>
+      <div class="sidebar-tools">
+        <input id="search" class="field" type="search" placeholder="搜索工作区或会话" aria-label="搜索工作区或会话">
+        <button id="refresh" type="button">刷新</button>
+      </div>
+      <div id="list-message" class="list-message" role="status"></div>
+      <nav id="sessions" aria-label="会话"></nav>
+      <footer class="sidebar-footer">
+        <span class="connection-label"><span class="dsh-dot" id="connection-dot" aria-hidden="true"></span><span id="connection" role="status">正在连接电脑…</span></span>
+        <button id="theme" type="button" class="quiet" title="切换外观">跟随系统</button>
+        <button id="logout" type="button" class="quiet">退出配对</button>
+      </footer>
+    </aside>
+    <section id="conversation" class="conversation" aria-label="当前会话">
+      <header class="chat-header">
+        <button id="back" type="button" class="back">‹ 会话</button>
+        <div class="chat-heading">
+          <h2 id="title">选择会话</h2>
+          <span id="cwd"></span>
+        </div>
+        <span id="run-state" class="run-state" role="status"></span>
+      </header>
+      <div class="chat-center">
+        <div id="timeline" class="timeline" tabindex="0">
+          <div class="dsh-flow chat-flow">
+            <button id="load-older" class="older" type="button" hidden>加载更早消息</button>
+            <div id="messages" class="messages"></div>
+            <p id="empty" class="dsh-empty">选择一个会话，或新建会话。</p>
+            <p id="activity" class="dsh-activity dsh-shimmer" hidden></p>
+          </div>
+        </div>
+        <button id="jump" class="jump" type="button" hidden>↓ 回到底部</button>
+      </div>
+      <footer id="composer-area" class="composer-area" hidden>
+        <div id="chat-message" class="chat-message" role="status"></div>
+        <form id="composer" class="dsh-composer">
+          <label class="sr-only" for="prompt">给 DSH 发消息</label>
+          <textarea id="prompt" rows="2" maxlength="30000" placeholder="给 DSH 发消息"></textarea>
+          <div class="composer-actions">
+            <button id="stop" class="composer-button" type="button" aria-label="停止" title="停止" hidden>
+              <span class="stop-mark" aria-hidden="true"></span>
+            </button>
+            <button id="send" class="composer-button composer-send" type="submit" aria-label="发送" title="发送" disabled>
+              <span class="send-mark" aria-hidden="true">↑</span>
+            </button>
+          </div>
+        </form>
+      </footer>
+    </section>
+  </main>
+  <dialog id="workspace-picker" class="workspace-picker" aria-labelledby="workspace-picker-title">
+    <form id="workspace-form">
+      <header class="workspace-picker-header">
+        <h2 id="workspace-picker-title">选择工作区</h2>
+        <button id="workspace-cancel" class="quiet" type="button" autofocus>取消</button>
+      </header>
+      <div id="workspace-options" class="workspace-options" role="group" aria-labelledby="workspace-picker-title"></div>
+      <p id="workspace-picker-message" class="workspace-picker-message" role="status"></p>
+      <footer class="workspace-picker-footer">
+        <button id="workspace-retry" type="button" hidden>重新读取</button>
+        <button id="workspace-confirm" class="primary" type="submit" disabled>新建会话</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
